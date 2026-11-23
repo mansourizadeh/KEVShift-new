@@ -1,0 +1,4 @@
+﻿asset_name,cve_id,change
+Web-Server-01,CVE-2025-12345,Newly Added to KEV
+Database-01,CVE-2024-45678,Still Present in KEV
+Mail-Server-01,CVE-2023-11111,Not Observed in Latest Scan

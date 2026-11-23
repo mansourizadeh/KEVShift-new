@@ -1,0 +1,4 @@
+asset_name,cve_id,status,kev_status
+Web-Server-01,CVE-2025-12345,Open,Not found in KEV
+Database-01,CVE-2024-45678,Open,Not found in KEV
+Mail-Server-01,CVE-2023-11111,Closed,Not found in KEV

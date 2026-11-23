@@ -1,0 +1,5 @@
+asset_name,cve_id,scan_date,status
+Server-01,CVE-2024-12345,2026-11-23,Open
+Server-02,CVE-2024-45678,2026-11-23,Open
+Server-03,CVE-2023-11111,2026-11-23,Closed
+Server-04,CVE-2025-12345,2026-11-23,Open

@@ -1,0 +1,4 @@
+asset_name,cve_id,scan_date,status
+Web-Server-01,CVE-2025-12345,2025-10-15,Open
+Database-01,CVE-2024-45678,2025-10-15,Open
+Mail-Server-01,CVE-2023-11111,2025-10-15,Closed
