@@ -1,17 +1,19 @@
 # KEVShift
 
-KEVShift compares vulnerability scan findings with CISA's Known Exploited Vulnerabilities (KEV) catalog. It stores scan imports, dated KEV snapshots, and review results in SQLite, then displays the history and lets you download a CSV review report.
+KEVShift is a local dashboard that compares vulnerability scan findings with the CISA Known Exploited Vulnerabilities (KEV) catalog.
 
-KEV inclusion means a vulnerability is known to be exploited in the wild. It does not confirm that an asset was exploited. A finding missing from a later scan is not proof that the vulnerability was fixed.
+It stores scan imports, dated KEV snapshots, and review results in an SQLite database. It then displays the comparison history and allows users to download a CSV review report.
+
+KEV inclusion means a vulnerability is known to be exploited in the wild. It does not confirm that an asset was exploited. Similarly, a finding missing from a later scan does not prove that the vulnerability was fixed.
 
 ## Requirements
 
 - Python 3.10 or newer
 - Internet access when refreshing the CISA KEV catalog
 
-## Install and run
+## Installation and running
 
-From the project directory in PowerShell:
+Open PowerShell in the project directory and run:
 
 ```powershell
 python -m venv .venv
@@ -20,18 +22,18 @@ python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The SQLite database is created at `data/kevshift.db` the first time the app starts. The application resolves this path from the project directory, so it works when Streamlit is launched from another working directory too.
+The SQLite database is created at `data/kevshift.db` when the application first starts. The application resolves this path relative to the project directory, so it also works when Streamlit is launched from another working directory.
 
 ## Scan CSV format
 
-Upload a CSV with these exact column names:
+Upload a CSV file containing these exact column names:
 
 | Column | Description | Example |
-| --- | --- | --- |
+|---|---|---|
 | `asset_name` | Asset identifier | `Server-01` |
 | `cve_id` | CVE identifier | `CVE-2024-12345` |
 | `scan_date` | Scan date in `YYYY-MM-DD` format | `2026-11-23` |
-| `status` | Finding status, `Open` or `Closed` | `Open` |
+| `status` | Finding status: `Open` or `Closed` | `Open` |
 
 Example:
 
@@ -40,22 +42,53 @@ asset_name,cve_id,scan_date,status
 Server-01,CVE-2024-12345,2026-11-23,Open
 ```
 
-The importer rejects missing columns, empty values, invalid CVE identifiers, unsupported statuses, invalid dates, and duplicate asset/CVE pairs within one uploaded file. The database currently keeps one finding per asset/CVE per scan date; importing the same finding for the same date again is ignored.
+The CSV importer validates the uploaded data. It rejects missing columns, empty values, invalid CVE identifiers, unsupported statuses, invalid dates, and duplicate asset/CVE pairs within the same file.
+
+Each scan date can be imported only once. If a scan date already exists in the database, the application rejects another import for that date.
+
+A CSV containing only the required column headers can also represent a scan with zero findings.
 
 ## Review workflow
 
-1. Use **Update CISA KEV** to save today's KEV snapshot. Updating again on the same date replaces that date's snapshot.
-2. Upload and import vulnerability scan CSV files. At least two distinct scan dates are needed for comparison.
-3. Save at least two KEV snapshots on distinct dates.
-4. Select **Run Comparison**. KEVShift compares the two most recent scan dates and the two most recent KEV snapshot dates, saves the results, and shows the scan, snapshot, and review histories.
-5. Download the review CSV from the results area.
+1. **Update the CISA KEV catalog.** Use the Update CISA KEV option to retrieve and save the current catalog as a dated snapshot. Updating again on the same date replaces that date's snapshot.
 
-The application stores the generated report as `data/kevshift_report.csv` and the database in `data/kevshift.db`.
+2. **Import scan results.** Upload vulnerability scan CSV files. Each scan must have a distinct scan date. At least two scan dates are needed to compare scan history.
+
+3. **Run the comparison.** KEVShift compares the two most recent scan dates.
+
+4. **Select the relevant KEV snapshots.** For each scan date, the application uses the latest available KEV snapshot whose date is on or before that scan date. This allows the comparison to use historical KEV information rather than automatically applying today's catalog to older scans.
+
+5. **Review the results.** KEVShift saves and displays the comparison results, along with scan history, KEV snapshot history, and review history.
+
+If no eligible KEV snapshot exists for a scan date, the application cannot perform that comparison. If both scans use the same KEV snapshot, the application displays a warning.
+
+6. **Download the report.** Download the generated CSV review report from the results area.
+
+The application stores its database at `data/kevshift.db` and its generated report at `data/kevshift_report.csv`.
 
 ## Run tests
+
+To run the automated tests, execute:
 
 ```powershell
 python -m pytest -v
 ```
 
-The tests cover CSV validation, all change classifications, database reads and writes, same-day review replacement, transaction rollback, CISA client parsing, and report export.
+The tests cover:
+
+- CSV validation and error handling
+- Vulnerability change classifications
+- Database reads and writes
+- Duplicate scan-date handling
+- Transaction rollback
+- CISA KEV response parsing and error handling
+- Review-result replacement
+- CSV report generation and export
+
+## Project limitations
+
+- KEVShift does not perform vulnerability scanning. It processes scan results supplied through CSV files.
+- KEV inclusion does not prove that an asset has been compromised.
+- A finding missing from a later scan does not prove remediation.
+- The accuracy of historical comparisons depends on the scan data and KEV snapshots available in the database.
+- The application currently uses SQLite for local data storage.

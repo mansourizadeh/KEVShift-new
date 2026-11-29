@@ -1,3 +1,4 @@
+
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -23,10 +24,15 @@ def get_connection():
 
     DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    return sqlite3.connect(
+    connection = sqlite3.connect(
         DATABASE_PATH,
         timeout=10
     )
+
+    # Enable foreign-key enforcement for this connection.
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection
 
 
 # --------------------------------------------------
@@ -129,7 +135,7 @@ def init_db():
 
                 _create_tables(cursor)
 
-                # Create a scan execution record for every old scan date.
+                # Create one scan execution record for each old scan date.
                 cursor.execute("""
                     INSERT INTO scan_runs (
                         scan_date,
@@ -242,6 +248,7 @@ def save_scan_run(scan_date, findings, source_filename=None):
                         "All findings must have the selected scan date."
                     )
 
+            # Save the scan execution.
             cursor.execute("""
                 INSERT INTO scan_runs (
                     scan_date,
@@ -255,6 +262,7 @@ def save_scan_run(scan_date, findings, source_filename=None):
                 source_filename
             ))
 
+            # Save its individual findings.
             for finding in findings:
                 cursor.execute("""
                     INSERT INTO scan_findings (
@@ -315,6 +323,7 @@ def get_scan_runs_history():
 # --------------------------------------------------
 
 def get_kev_history():
+    """Return stored KEV snapshots."""
 
     with closing(get_connection()) as connection:
         cursor = connection.cursor()
@@ -333,6 +342,7 @@ def get_kev_history():
 # --------------------------------------------------
 
 def get_review_history():
+    """Return previously saved review results."""
 
     with closing(get_connection()) as connection:
         cursor = connection.cursor()
@@ -404,12 +414,12 @@ def save_scan_findings(findings):
 # --------------------------------------------------
 
 def save_review_results(results, review_date):
+    """Replace review results from a previous run on the same date."""
 
     with closing(get_connection()) as connection:
         with connection:
             cursor = connection.cursor()
 
-            # Replace previous review results for this date.
             cursor.execute("""
                 DELETE FROM review_results
                 WHERE review_date = ?

@@ -1,6 +1,11 @@
+
 import csv
 from pathlib import Path
 
+
+# --------------------------------------------------
+# CSV report configuration
+# --------------------------------------------------
 
 REPORT_COLUMNS = [
     "previous_scan_date",
@@ -14,37 +19,9 @@ REPORT_COLUMNS = [
 ]
 
 
-def print_report(results, metadata=None):
-    """Print a vulnerability review and its comparison dates."""
-
-    metadata = metadata or {}
-
-    print("\nKEVShift Vulnerability Review")
-    print("=" * 50)
-
-    if metadata:
-        print(f"Previous scan: {metadata.get('previous_scan_date', 'Not provided')}")
-        print(f"Latest scan: {metadata.get('latest_scan_date', 'Not provided')}")
-        print(
-            "Previous KEV snapshot: "
-            f"{metadata.get('previous_kev_snapshot_date', 'Not provided')}"
-        )
-        print(
-            "Latest KEV snapshot: "
-            f"{metadata.get('latest_kev_snapshot_date', 'Not provided')}"
-        )
-        print("-" * 50)
-
-    if not results:
-        print("No changes detected.")
-        return
-
-    for result in results:
-        print(f"Asset: {result['asset_name']}")
-        print(f"CVE: {result['cve_id']}")
-        print(f"Change: {result['change']}")
-        print("-" * 50)
-
+# --------------------------------------------------
+# Export review results
+# --------------------------------------------------
 
 def export_report(
     results,
@@ -52,16 +29,16 @@ def export_report(
     metadata=None
 ):
     """
-    Export review results to CSV.
+    Export review results to a CSV file.
 
-    Metadata is repeated on each result row. If there are no results,
-    one summary row is written so the new report still records the
-    comparison dates and does not leave an older report in place.
+    If no changes are detected, write a summary row
+    containing the comparison dates.
     """
 
     metadata = metadata or {}
     results = list(results)
 
+    # Prepare comparison metadata.
     report_metadata = {
         "previous_scan_date": metadata.get("previous_scan_date", ""),
         "latest_scan_date": metadata.get("latest_scan_date", ""),
@@ -73,8 +50,10 @@ def export_report(
         )
     }
 
+    # Create the output directory if it does not exist.
     Path(file_path).parent.mkdir(parents=True, exist_ok=True)
 
+    # Open the CSV file and write the column headers.
     with open(
         file_path,
         "w",
@@ -90,6 +69,8 @@ def export_report(
         writer.writeheader()
 
         if results:
+
+            # Write one row for each detected change.
             for result in results:
                 row = {
                     **report_metadata,
@@ -98,11 +79,12 @@ def export_report(
                     "cve_id": result.get("cve_id", ""),
                     "change": result.get("change", "")
                 }
+
                 writer.writerow(row)
 
         else:
-            # Write a summary row so an empty comparison is still
-            # represented by a new, meaningful report.
+
+            # Write a summary row when no changes are detected.
             writer.writerow({
                 **report_metadata,
                 "report_status": "No changes detected",
@@ -112,4 +94,5 @@ def export_report(
             })
 
     print(f"Report exported to: {file_path}")
+
     return Path(file_path)
