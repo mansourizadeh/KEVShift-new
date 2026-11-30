@@ -66,6 +66,31 @@ If no eligible KEV snapshot exists for a scan date, the application cannot perfo
 
 The application stores its database at `data/kevshift.db` and its generated report at `data/kevshift_report.csv`.
 
+## Review history behavior
+
+KEVShift replaces the saved review results when another comparison is
+run on the same review date.
+
+If a comparison detects no changes, the previous results for that
+review date are removed and no individual review-result rows are saved.
+The CSV report still records "No changes detected" for that comparison.
+
+## Sample report and database
+
+The file `data/kevshift_report.csv` is an example report generated
+from a previously populated KEVShift database.
+
+The SQLite database (`data/kevshift.db`) is not included in the Git
+repository.
+
+Therefore, a fresh installation does not automatically contain the
+historical scans and KEV snapshots used to generate the committed
+example report.
+
+To reproduce a historical comparison, the required scan records and
+historical KEV snapshots must first be available in the local database.
+
+
 ## Run tests
 
 To run the automated tests, execute:
