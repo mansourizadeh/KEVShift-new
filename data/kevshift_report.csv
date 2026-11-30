@@ -1,4 +1,2 @@
-﻿asset_name,cve_id,change
-Web-Server-01,CVE-2025-12345,Newly Added to KEV
-Database-01,CVE-2024-45678,Still Present in KEV
-Mail-Server-01,CVE-2023-11111,Not Observed in Latest Scan
+﻿previous_scan_date,latest_scan_date,previous_kev_snapshot_date,latest_kev_snapshot_date,report_status,asset_name,cve_id,change
+2026-11-23,2026-11-29,2026-11-23,2026-11-29,Changes detected,Server-02,CVE-2024-45678,Closed
