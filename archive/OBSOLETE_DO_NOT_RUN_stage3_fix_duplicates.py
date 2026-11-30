@@ -1,4 +1,12 @@
+"""
+OBSOLETE SCRIPT - DO NOT RUN.
 
+This script belongs to an earlier version of KEVShift.
+It uses an outdated database structure and may delete database records.
+
+The current application uses database.py for database management.
+This file is kept only for historical reference.
+"""
 import sqlite3
 
 connection = sqlite3.connect("data/kevshift.db")
