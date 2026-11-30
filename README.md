@@ -8,7 +8,7 @@ KEV inclusion means a vulnerability is known to be exploited in the wild. It doe
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.11 or newer
 - Internet access when refreshing the CISA KEV catalog
 
 ## Installation and running
